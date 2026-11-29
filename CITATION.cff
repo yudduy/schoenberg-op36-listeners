@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use this simulation, please cite it as follows."
+title: "Who can hear a twelve-tone row?"
+authors:
+  - given-names: Duy
+    family-names: Nguyen
+repository-code: "https://github.com/yudduy/schoenberg-op36-listeners"
+license: MIT
