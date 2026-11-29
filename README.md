@@ -37,7 +37,7 @@ The motif repeats a four-note pattern nine times, starting two half steps higher
 
 Surprise is in bits per note. For the Op. 36 percentile, each random row tied with Op. 36 counts as half a row below it.
 
-1. Failed. The interval counter and short memory met both conditions. The IDyOM-style listener scored the row at 9.349 bits, above its random-row range of 5.897 to 8.863.
+1. Failed. The interval counter and short memory met both conditions. The IDyOM-style listener scored the row at 9.349 bits, above its random-row range of 5.897 to 8.863. It learned from Bach, so it bets heavily on notes that would fit a chorale, and a note outside those habits costs it many bits. Those costly misses push its averages for the row and the random sequences above chance.
 2. Held. The row-rule model scored Op. 36 at 0.691 bits, 2.894 below chance. Its random-note average was 3.589 bits, 0.004 above chance.
 3. Held. The motif scored below the row for models 1 to 3 (1.840 vs. 3.807, 0.673 vs. 3.928, and 3.717 vs. 9.349). For model 4 the row scored 0.691 bits and the motif scored 2.485.
 
@@ -69,18 +69,18 @@ The first simulation run downloads the pinned IDyOMpy source from GitHub and che
 
 ## Limitations
 
-The simulation uses pitch classes alone. It leaves out rhythm, register, harmony and orchestration. The three forms of the Op. 36 row are a constructed sequence, so the scores are about that sequence and the models' guesses.
+The simulation uses pitch classes alone. It leaves out rhythm, register, harmony and orchestration. The scores describe the row's three forms played back to back as one 36-note melody.
 
 IDyOMpy starts from the soprano lines of the first 40 distinct Bach chorale scores in Riemenschneider order in music21 9.7.1, or 1,916 notes. It uses the pitch viewpoint and the package's variable-order prediction by partial matching (PPM) with up to three previous notes. Each sequence starts with a fresh copy of the trained model, and the model updates after every note.
 
 We label the twelve pitch classes 0 to 11. The model learns and predicts only those labels. We divide the twelve raw scores by their sum so the probabilities add up to one.
 
-The tonal check uses the first 36 single notes from the first violin in Beethoven's String Quartet in F major, Op. 18, No. 1. The notes come from the first movement. The IDyOM-style listener scored that excerpt at 3.875 bits, below its 7.362-bit random-note average and above chance. The check covers one excerpt.
+The tonal check uses one excerpt, the first 36 single notes from the first violin in the first movement of Beethoven's String Quartet in F major, Op. 18, No. 1. The IDyOM-style listener scored it at 3.875 bits, below its 7.362-bit random-note average and above chance.
 
 ## References
 
 - Hall, A. C. (1975). A comparison of manuscript and printed scores of Schoenberg's Violin Concerto. *Perspectives of New Music*, 14(1), 182 to 196. [Article and prime row](https://doi.org/10.2307/832550).
-- Lerdahl, F. (1992). Cognitive constraints on compositional systems. *Contemporary Music Review*, 6(2), 97 to 121. [DOI](https://doi.org/10.1080/07494469200640161) · [Full text](https://www.bussigel.com/lerdahl/pdf/Cognitive%20Constraints%20on%20Compositional%20Systems.pdf).
+- Lerdahl, F. (1992). Cognitive constraints on compositional systems. *Contemporary Music Review*, 6(2), 97 to 121. [DOI](https://doi.org/10.1080/07494469200640161).
 - Pearce, M. T. (2018). Statistical learning and probabilistic prediction in music cognition. *Annals of the New York Academy of Sciences*, 1423(1), 378 to 395. [Full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC6849749/).
 - Marion, G., Gao, F., Gold, B. P., Di Liberto, G. M., & Shamma, S. (2025). IDyOMpy: A new Python-based model for the statistical analysis of musical expectations. *Journal of Neuroscience Methods*, 415, 110347. [Article](https://doi.org/10.1016/j.jneumeth.2024.110347).
 - music21 9.7.1. Bach chorales and Beethoven's Op. 18, No. 1. [Corpus catalog](https://www.music21.org/music21docs/about/referenceCorpus.html).
