@@ -4,7 +4,7 @@
 
 Can a learner pick up patterns in the row from Schoenberg's Violin Concerto, Op. 36, by listening, or does it need to know the composer's rules?
 
-A twelve-tone row puts the twelve pitch classes in order, using each once. A pitch class groups notes that have the same name across octaves. In this simulation, P0 is the original row, R0 plays it backward, and I0 reverses the direction of its intervals while keeping the first note.
+A twelve-tone row puts the twelve pitch classes in order, using each once. A pitch class groups notes across octaves and includes equivalent names like C-sharp and D-flat. In this simulation, P0 is the original row, R0 plays it backward, and I0 reverses the direction of its intervals while keeping the first note.
 
 Bits of surprise measure how unlikely a model thought a note was, with more bits for a less expected note. Chance is 3.58 bits per note when a model gives each of the twelve pitch classes the same probability.
 
@@ -18,7 +18,7 @@ Bits of surprise measure how unlikely a model thought a note was, with more bits
 
 ![Grouped bars of surprise for the motif, Op. 36 row and random notes across four models.](figure1.png)
 
-**Figure 1.** The three models that learn from notes found the motif easier to predict than the Op. 36 row. The row-rule model found the row easier. Whiskers show the 5th to 95th percentile across random-note sequences. The dashed line marks chance.
+**Figure 1.** Lower bars mean easier guesses. The interval counter, short memory and IDyOM-style listener found the motif easier to predict than the Op. 36 row. The row-rule model found the row easier. Whiskers show the middle 90% of random-note scores. The dashed line marks chance.
 
 Each model guessed the next pitch class before seeing it. We let the models listen to the first 12 notes and averaged their surprise over notes 13 to 36.
 
@@ -80,8 +80,8 @@ The tonal check uses the first 36 single notes from the first violin in Beethove
 ## References
 
 - Hall, A. C. (1975). A comparison of manuscript and printed scores of Schoenberg's Violin Concerto. *Perspectives of New Music*, 14(1), 182 to 196. [Article and prime row](https://doi.org/10.2307/832550).
-- Lerdahl, F. (1992). Cognitive constraints on compositional systems. *Contemporary Music Review*, 6(2), 97 to 121. [Article](https://doi.org/10.1080/07494469200640161).
-- Pearce, M. T. (2018). Statistical learning and probabilistic prediction in music cognition. *Annals of the New York Academy of Sciences*, 1423(1), 378 to 395. [Article](https://doi.org/10.1111/nyas.13654).
+- Lerdahl, F. (1992). Cognitive constraints on compositional systems. *Contemporary Music Review*, 6(2), 97 to 121. [DOI](https://doi.org/10.1080/07494469200640161) · [Full text](https://www.bussigel.com/lerdahl/pdf/Cognitive%20Constraints%20on%20Compositional%20Systems.pdf).
+- Pearce, M. T. (2018). Statistical learning and probabilistic prediction in music cognition. *Annals of the New York Academy of Sciences*, 1423(1), 378 to 395. [Full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC6849749/).
 - Marion, G., Gao, F., Gold, B. P., Di Liberto, G. M., & Shamma, S. (2025). IDyOMpy: A new Python-based model for the statistical analysis of musical expectations. *Journal of Neuroscience Methods*, 415, 110347. [Article](https://doi.org/10.1016/j.jneumeth.2024.110347).
 - music21 9.7.1. Bach chorales and Beethoven's Op. 18, No. 1. [Corpus catalog](https://www.music21.org/music21docs/about/referenceCorpus.html).
-- Wilson, G., et al. (2017). Good enough practices in scientific computing. *PLOS Computational Biology*, 13(6), e1005510. [Article](https://doi.org/10.1371/journal.pcbi.1005510).
+- Wilson, G., et al. (2017). Good enough practices in scientific computing. *PLOS Computational Biology*, 13(6), e1005510. [Article](https://journals.plos.org/ploscompbiol/article?id=10.1371%2Fjournal.pcbi.1005510).
