@@ -24,7 +24,7 @@ Each model guessed the next pitch class before seeing it. We let the models list
 
 ## Results
 
-The interval counter tallies the steps between notes. Short memory also tracks which steps tend to follow one another. The IDyOM-style listener learns patterns in pitch classes. The row-rule model weighs the 48 forms of the first row against guesses that treat each pitch class as equally likely.
+The interval counter tallies the steps between notes. Short memory also tracks which steps tend to follow one another. The IDyOM-style listener first learns pitch-class patterns from Bach chorale melodies, then keeps learning as it listens. The row-rule model weighs the 48 forms of the first row against guesses that treat each pitch class as equally likely.
 
 The motif repeats a four-note pattern nine times, starting two half steps higher each time. For Op. 36 and each random row, the models hear the original order, then the backward and inverted forms. Random notes come from independent, equally likely draws.
 
@@ -88,7 +88,7 @@ The first simulation run downloads the pinned IDyOMpy source from GitHub and che
 
 The simulation uses pitch classes alone. It leaves out rhythm, register, harmony and orchestration. The scores describe the row's three forms played back to back as one 36-note melody.
 
-IDyOMpy starts from 1,915 soprano notes in the first 40 distinct Bach chorales in Riemenschneider order in music21 9.7.1. It uses the pitch viewpoint and checks up to three previous notes when guessing the next pitch class. Each sequence starts with a fresh copy of the trained model. This simulation updates one long-term model during listening, whereas standard IDyOM also uses a separate short-term model. The Bach melodies stay in their original keys, so the row's key affects the results, as the transposition counts show.
+IDyOMpy starts from 1,915 soprano notes in the first 40 distinct Bach chorales in Riemenschneider order in music21 9.7.1. It looks only at pitch classes and checks up to three previous notes when guessing the next pitch class. Each sequence starts with a fresh copy of the trained model. This simulation updates one long-term model during listening, whereas standard IDyOM also uses a separate short-term model. The Bach melodies stay in their original keys, so the row's key affects the results, as the transposition counts show.
 
 We label the twelve pitch classes 0 to 11. We fix two IDyOMpy errors when we load the library. The fixes let the model count pitches correctly and give each guess its share of the total probability. The twelve probabilities add up to one before we score them.
 

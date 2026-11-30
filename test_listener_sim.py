@@ -31,7 +31,7 @@ def test_prime_row_matches_hall():
 
 def test_idyom_raw_probability_mass():
     model = pretrained_idyom(Settings().order)
-    for context in ([], list(P0[:1]), list(P0[:2]), list(P0[:3]), list(motif()[:4])):
+    for context in ([], list(P0[:1]), list(P0[:2]), list(P0[:3]), list(motif()[:4]), list(tonal_data()[1][:3])):
         total = math.fsum(model.mergeProbasPPM(context, pitch) for pitch in PITCHES)
         assert math.isclose(total, 1, rel_tol=0, abs_tol=1e-9), (context, total)
 
