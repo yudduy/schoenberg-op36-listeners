@@ -6,6 +6,7 @@ import math
 import matplotlib
 
 matplotlib.use("Agg")
+import matplotlib.patheffects as path_effects
 import matplotlib.pyplot as plt
 
 DPI = 96
@@ -15,6 +16,7 @@ STYLES = {
     "Op. 36 row": ("Op. 36 row", "#007C92", "xx"),
     "Random notes": ("Random notes", "#767674", "..."),
 }
+WHISKER_BASELINES = {"Op. 36 row": "Random rows", "Random notes": "Random notes"}
 CHANCE = math.log2(12)
 
 
@@ -37,12 +39,18 @@ def main():
         heights = [float(row["mean_bits"]) for row in data]
         x = [i + offset * width for i in order]
         ax.bar(x, heights, width, label=label, color=color, edgecolor=TEXT, hatch=hatch, linewidth=0.7, zorder=2)
-        if stimulus == "Random notes":
-            low = [float(row["p5_bits"]) for row in data]
-            high = [float(row["p95_bits"]) for row in data]
-            ax.vlines(x, low, high, color=TEXT, linewidth=1.8, zorder=4)
-            for center, lower, upper in zip(x, low, high):
-                ax.hlines((lower, upper), center - width / 4, center + width / 4, color=TEXT, linewidth=1.8, zorder=4)
+        if stimulus in WHISKER_BASELINES:
+            baseline = [scores[i, WHISKER_BASELINES[stimulus]] for i in order]
+            low = [float(row["p5_bits"]) for row in baseline]
+            high = [float(row["p95_bits"]) for row in baseline]
+            outline = [path_effects.withStroke(linewidth=3.5, foreground="white")]
+            ax.vlines(x, low, high, color=TEXT, linewidth=1.5, zorder=4, path_effects=outline)
+            if stimulus == "Op. 36 row":
+                ax.scatter(x + x, low + high, s=27, facecolors="white", edgecolors=TEXT, linewidths=1.4, zorder=5)
+            else:
+                for center, lower, upper in zip(x, low, high, strict=True):
+                    ax.hlines((lower, upper), center - width / 4, center + width / 4,
+                              color=TEXT, linewidth=1.5, zorder=5, path_effects=outline)
 
     chance_line = ax.axhline(CHANCE, color=TEXT, linestyle=(0, (5, 3)), linewidth=1.4, zorder=3)
     ax.set_xlim(order[0] - 0.55, order[-1] + 0.55)

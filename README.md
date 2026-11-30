@@ -18,7 +18,7 @@ Bits of surprise measure how unlikely a model thought a note was, with more bits
 
 ![Grouped bars of surprise for the motif, Op. 36 row and random notes across four models.](figure1.png)
 
-**Figure 1.** Lower bars mean easier guesses. The interval counter, short memory and IDyOM-style listener found the motif easier to predict than the Op. 36 row. The row-rule model found the row easier. Whiskers show the middle 90% of random-note scores. The dashed line marks chance.
+**Figure 1.** Lower bars mean easier guesses. The motif was easier for the first three models. The Op. 36 row was easier for the row-rule model. Whiskers span the middle 90% of scores. Circles mark random rows, and horizontal caps mark random notes. The dashed line marks chance.
 
 Each model guessed the next pitch class before seeing it. We let the models listen to the first 12 notes and averaged their surprise over notes 13 to 36.
 
@@ -30,16 +30,24 @@ The motif repeats a four-note pattern nine times, starting two half steps higher
 
 | Model | Motif | Op. 36 row | Random rows, mean (5th to 95th) | Random notes, mean (5th to 95th) | Tonal check | Op. 36 percentile among random rows |
 | --- | ---: | ---: | --- | --- | ---: | ---: |
-| 1. Interval counter | 1.840 | 3.807 | 3.689 (3.299 to 3.982) | 3.861 (3.587 to 4.103) | 3.542 | 69.550 |
-| 2. Short memory | 0.673 | 3.928 | 4.387 (3.732 to 4.995) | 4.676 (4.200 to 5.074) | 2.944 | 12.200 |
-| 3. IDyOM-style listener | 3.717 | 9.349 | 7.406 (5.897 to 8.863) | 7.362 (6.055 to 8.736) | 3.875 | 99.000 |
-| 4. Row-rule model | 2.485 | 0.691 | 0.691 (0.691 to 0.693) | 3.589 (3.586 to 3.605) | 3.586 | 33.600 |
+| 1. Interval counter | 1.840 | 3.807 | 3.689 (3.299 to 3.982) | 3.861 (3.587 to 4.103) | 3.303 | 69.550 |
+| 2. Short memory | 0.673 | 3.928 | 4.387 (3.732 to 4.995) | 4.676 (4.200 to 5.074) | 2.702 | 12.200 |
+| 3. IDyOM-style listener | 3.633 | 6.558 | 5.814 (5.007 to 6.507) | 5.779 (5.077 to 6.414) | 3.208 | 97.300 |
+| 4. Row-rule model | 3.585 | 0.691 | 0.691 (0.691 to 0.693) | 3.585 (3.585 to 3.585) | 3.585 | 33.600 |
 
 Surprise is in bits per note. For the Op. 36 percentile, each random row tied with Op. 36 counts as half a row below it.
 
-1. Failed. The interval counter and short memory met both conditions. The IDyOM-style listener scored the row at 9.349 bits, above its random-row range of 5.897 to 8.863. It learned from Bach, so it bets heavily on notes that would fit a chorale, and a note outside those habits costs it many bits. Those costly misses push its averages for the row and the random sequences above chance.
-2. Held. The row-rule model scored Op. 36 at 0.691 bits, 2.894 below chance. Its random-note average was 3.589 bits, 0.004 above chance.
-3. Held. The motif scored below the row for models 1 to 3 (1.840 vs. 3.807, 0.673 vs. 3.928, and 3.717 vs. 9.349). For model 4 the row scored 0.691 bits and the motif scored 2.485.
+1. Failed. The interval counter and short memory met both conditions. The IDyOM-style listener scored 6.558 bits, 0.052 above the 95th percentile for random rows, using the unrounded scores. It met both conditions in 7 of 12 transpositions.
+2. Held. The row-rule model scored Op. 36 at 0.691 bits, 2.894 below chance. Its random notes averaged 3.585 bits, at chance.
+3. Held. The motif scored below the row for models 1 to 3 (1.840 vs. 3.807, 0.673 vs. 3.928, and 3.633 vs. 6.558). For model 4 the row scored 0.691 bits and the motif scored 3.585.
+
+When all notes are equally likely, favoring some notes raises average surprise, so the four models scored at or above chance on random notes. The IDyOM-style listener had the strongest expectations from Bach and scored highest.
+
+### Changes after the predictions
+
+We committed the predictions before the first run. After review, we fixed two IDyOMpy bugs and counted each tied note once. We fixed how the row rules handle an invalid first row and regenerated the results. The IDyOM-style listener's Op. 36 score fell from 9.349 to 6.558 bits. The predictions stayed the same. [Predictions commit](https://github.com/yudduy/schoenberg-op36-listeners/commit/89de6ddda947e383d502cacc1dec65485fda283f)
+
+### Sensitivity to settings and pitch
 
 We changed one setting at a time and used 1,000 sequences for each random baseline in every run.
 
@@ -53,6 +61,15 @@ We changed one setting at a time and used 1,000 sequences for each random baseli
 | Maximum notes of context for IDyOMpy | 3 | 2, 4 | None |
 | Random seed | 7 | 1, 2 | None |
 
+We also shifted the Op. 36 sequence up by each of the twelve possible amounts, including zero. Each version used the same chance and random row comparisons. The main results use Schoenberg's original pitches.
+
+| Model | Transpositions meeting both conditions in prediction 1 |
+| --- | ---: |
+| Interval counter | 12 of 12 |
+| Short memory | 12 of 12 |
+| IDyOM-style listener | 7 of 12 |
+| Row-rule model | 0 of 12 |
+
 ## How to run
 
 Use Git and Python 3.12. Create and activate a virtual environment.
@@ -65,17 +82,17 @@ source .venv/bin/activate
 pip install -r requirements.txt && python listener_sim.py && python make_figure.py
 ```
 
-The first simulation run downloads the pinned IDyOMpy source from GitHub and checks its SHA-256 hash. IDyOMpy's repository lacks the files pip needs to install it directly. Run `python -m pytest` for the tests or `python listener_sim.py --robust` for the changes in settings.
+The first simulation run downloads the pinned IDyOMpy source from GitHub and checks its SHA-256 hash. IDyOMpy's repository lacks the files pip needs to install it directly. Run `python -m pytest` for the tests or `python listener_sim.py --robust` to check other settings and transpositions.
 
 ## Limitations
 
 The simulation uses pitch classes alone. It leaves out rhythm, register, harmony and orchestration. The scores describe the row's three forms played back to back as one 36-note melody.
 
-IDyOMpy starts from the soprano lines of the first 40 distinct Bach chorale scores in Riemenschneider order in music21 9.7.1, or 1,916 notes. It uses the pitch viewpoint and the package's variable-order prediction by partial matching (PPM) with up to three previous notes. Each sequence starts with a fresh copy of the trained model, and the model updates after every note.
+IDyOMpy starts from 1,915 soprano notes in the first 40 distinct Bach chorales in Riemenschneider order in music21 9.7.1. It uses the pitch viewpoint and checks up to three previous notes when guessing the next pitch class. Each sequence starts with a fresh copy of the trained model. This simulation updates one long-term model during listening, whereas standard IDyOM also uses a separate short-term model. The Bach melodies stay in their original keys, so the row's key affects the results, as the transposition counts show.
 
-We label the twelve pitch classes 0 to 11. The model learns and predicts only those labels. We divide the twelve raw scores by their sum so the probabilities add up to one.
+We label the twelve pitch classes 0 to 11. We fix two IDyOMpy errors when we load the library. The fixes let the model count pitches correctly and give each guess its share of the total probability. The twelve probabilities add up to one before we score them.
 
-The tonal check uses one excerpt, the first 36 single notes from the first violin in the first movement of Beethoven's String Quartet in F major, Op. 18, No. 1. The IDyOM-style listener scored it at 3.875 bits, below its 7.362-bit random-note average and above chance.
+The tonal check uses the first 36 single notes of the first violin in Beethoven's String Quartet in F major, Op. 18, No. 1. The notes come from the first movement. The IDyOM-style listener scored 3.208 bits on that excerpt, below chance and its 5.779-bit average on random notes.
 
 ## References
 

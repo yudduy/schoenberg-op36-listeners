@@ -3,6 +3,7 @@
 import argparse
 import csv
 import hashlib
+import inspect
 import math
 import random
 import sys
@@ -11,6 +12,7 @@ from dataclasses import dataclass, replace
 from functools import cache
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from textwrap import dedent
 from urllib.request import urlopen
 
 import numpy as np
@@ -94,12 +96,13 @@ def row_forms(row):
 def row_rule_predictions(seq, eps, prior_serial, fresh_w):
     uniform = 1 / ROW_LENGTH
     log_row, log_uniform = math.log(prior_serial), math.log1p(-prior_serial)
-    forms = row_forms(seq[:ROW_LENGTH]) if len(seq) > ROW_LENGTH else ()
+    first_row = seq[:ROW_LENGTH]
+    forms = row_forms(first_row) if len(set(first_row)) == ROW_LENGTH else ()
     for k, pitch in enumerate(seq):
         pos = k % ROW_LENGTH
         segment = tuple(seq[k - pos:k])
         used = set(segment)
-        if len(used) < pos:
+        if len(used) < pos or (k >= ROW_LENGTH and not forms):
             row_dist = [uniform] * ROW_LENGTH
         else:
             consistent = [form for form in forms if form[:pos] == segment] if k >= ROW_LENGTH else []
@@ -120,7 +123,7 @@ def tonal_data():
 
     def melody(work):
         part = corpus.parse(work).parts[0]
-        return [n.pitch.pitchClass for n in part.flatten().getElementsByClass(note.Note)]
+        return [n.pitch.pitchClass for n in part.stripTies().flatten().getElementsByClass(note.Note)]
 
     works = tuple(dict.fromkeys(corpus.chorales.Iterator(numberingSystem="riemenschneider", returnType="filename")))
     training = [melody(work) for work in works[:40]]
@@ -157,6 +160,23 @@ def idyom_source():
             Path(download.name).replace(archive)
     sys.path.insert(0, f"{archive}/{root}")
 
+    from idyom.longTermModel import longTermModel
+
+    original = longTermModel.mergeProbasPPM
+    source = dedent(inspect.getsource(original))
+    fixes = {
+        "count_note = model.getCount(note)":
+            "count_note = model.getCount(int(note))  # Upstream order-zero key bug.",
+        "current_prob = count_note / count_total":
+            "current_prob = count_note / denominator  # Upstream PPM-C blend bug.",
+    }
+    for old, new in fixes.items():
+        if source.count(old) != 1:
+            raise RuntimeError(f"Expected one IDyOMpy patch match for {old!r}")
+        source = source.replace(old, new)
+    patched = {}
+    exec(compile(source, "<patched IDyOMpy mergeProbasPPM>", "exec"), original.__globals__, patched)
+    longTermModel.mergeProbasPPM = patched["mergeProbasPPM"]
 
 
 @cache
@@ -179,7 +199,8 @@ def idyom_predictions(seq, order):
         # Call IDyOMpy's PPM directly to skip the unused entropy calculations.
         scores = [model.mergeProbasPPM(prefix, x) for x in PITCHES]
         total = math.fsum(scores)
-        yield [p / total for p in scores]
+        assert math.isclose(total, 1, rel_tol=0, abs_tol=1e-9), (prefix, total)
+        yield scores
         prefix.append(pitch)
         model.train([prefix], shortTerm=True)
 
@@ -246,12 +267,24 @@ def run(settings=Settings(), n=1000):
     ]
 
 
+def meets_prediction_one(score, random_rows):
+    return CHANCE <= score and random_rows["p5_bits"] <= score <= random_rows["p95_bits"]
+
+
+def transposition_counts(results, settings):
+    transposed = [pri(tuple((pitch + shift) % ROW_LENGTH for pitch in P0)) for shift in PITCHES]
+    return [
+        sum(meets_prediction_one(measure(predict, seq), model[2]) for seq in transposed)
+        for predict, model in zip(learners(settings), results, strict=True)
+    ]
+
+
 def predictions(results):
     motif_score, row, random_rows, notes, _ = zip(*results, strict=True)
     score = [entry["mean_bits"] for entry in row]
     motif_bits = [entry["mean_bits"] for entry in motif_score]
     return (
-        all(CHANCE <= s and r["p5_bits"] <= s <= r["p95_bits"] for s, r in zip(score[:3], random_rows[:3])),
+        all(meets_prediction_one(s, r) for s, r in zip(score[:3], random_rows[:3])),
         CHANCE - score[3] >= 2 and abs(notes[3]["mean_bits"] - CHANCE) <= 0.1,
         all(m < s for m, s in zip(motif_bits[:3], score[:3])) and score[3] < motif_bits[3],
     )
@@ -259,7 +292,7 @@ def predictions(results):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--robust", action="store_true", help="report prediction changes for one parameter at a time")
+    parser.add_argument("--robust", action="store_true", help="check prediction changes across settings and row transpositions")
     args = parser.parse_args()
     defaults = Settings()
     results = run(defaults)
@@ -277,6 +310,8 @@ def main():
                 trials = predictions(run(replace(defaults, **{name: value})))
                 flips = [str(i) for i, (before, after) in enumerate(zip(baseline, trials), 1) if before != after]
                 print(f"{name}={value}: {', '.join(flips) if flips else 'no flips'}", flush=True)
+        for name, count in zip(MODELS, transposition_counts(results, defaults), strict=True):
+            print(f"{name}: {count}/{ROW_LENGTH} transpositions meet Prediction 1's conditions", flush=True)
 
 
 if __name__ == "__main__":
